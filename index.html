@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE VIBE ✦</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --fg: #f0ede6;
+      --accent: #e8ff47;
+      --pink: #ff4d8d;
+      --blue: #4df0ff;
+      --dim: #2a2a3a;
+      --grid: rgba(232,255,71,0.04);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Space Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID BACKGROUND ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── SCANLINE OVERLAY ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.15) 2px,
+        rgba(0,0,0,0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      padding: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--dim);
+      padding-bottom: 2rem;
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      line-height: 0.85;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+      text-shadow:
+        0 0 40px rgba(232,255,71,0.3),
+        4px 4px 0 var(--pink);
+      animation: flicker 6s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.7; }
+      97% { opacity: 1; }
+      98% { opacity: 0.5; }
+      99% { opacity: 1; }
+    }
+
+    .tagline {
+      font-size: 0.7rem;
+      color: rgba(240,237,230,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      line-height: 1.8;
+      text-align: right;
+    }
+
+    .tagline span {
+      display: block;
+    }
+
+    .tagline .hot {
+      color: var(--pink);
+      font-size: 0.9rem;
+    }
+
+    /* ── INTRO ── */
+    .intro {
+      font-size: 0.75rem;
+      color: rgba(240,237,230,0.5);
+      letter-spacing: 0.05em;
+      line-height: 2;
+      margin-bottom: 3rem;
+      border-left: 2px solid var(--accent);
+      padding-left: 1.5rem;
+    }
+
+    .intro strong {
+      color: var(--accent);
+    }
+
+    /* ── VIBES GRID ── */
+    .vibes-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .vibes-header h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.1em;
+      color: var(--blue);
+    }
+
+    .vibe-count {
+      font-size: 0.65rem;
+      background: var(--dim);
+      color: var(--accent);
+      padding: 0.2rem 0.6rem;
+      border-radius: 2px;
+      letter-spacing: 0.1em;
+    }
+
+    .vibes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    /* ── VIBE CARD ── */
+    .vibe-card {
+      border: 1px solid var(--dim);
+      background: rgba(255,255,255,0.02);
+      padding: 0;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+    }
+
+    .vibe-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .vibe-card-meta {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .vibe-author {
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .vibe-title {
+      font-size: 0.65rem;
+      color: rgba(240,237,230,0.35);
+      letter-spacing: 0.05em;
+    }
+
+    .vibe-canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vibe-canvas canvas,
+    .vibe-canvas iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* ── ADD YOUR VIBE CARD ── */
+    .vibe-card.add-slot {
+      border: 1px dashed rgba(232,255,71,0.2);
+      background: transparent;
+      cursor: pointer;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .vibe-card.add-slot:hover {
+      border-color: var(--accent);
+      background: rgba(232,255,71,0.02);
+      transform: none;
+    }
+
+    .add-icon {
+      font-size: 2.5rem;
+      opacity: 0.3;
+      transition: opacity 0.2s;
+    }
+
+    .vibe-card.add-slot:hover .add-icon {
+      opacity: 0.8;
+    }
+
+    .add-label {
+      font-size: 0.65rem;
+      color: rgba(240,237,230,0.25);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      line-height: 2;
+    }
+
+    /* ── HOW TO CONTRIBUTE ── */
+    .contribute {
+      border: 1px solid var(--dim);
+      padding: 2rem;
+      margin-bottom: 4rem;
+      background: rgba(255,255,255,0.01);
+    }
+
+    .contribute h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--pink);
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .step {
+      border-left: 2px solid var(--dim);
+      padding-left: 1rem;
+    }
+
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: var(--dim);
+      line-height: 1;
+    }
+
+    .step-title {
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin: 0.3rem 0;
+    }
+
+    .step-desc {
+      font-size: 0.65rem;
+      color: rgba(240,237,230,0.4);
+      line-height: 1.8;
+    }
+
+    code {
+      color: var(--blue);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      background: rgba(77,240,255,0.05);
+      padding: 0.1rem 0.3rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--dim);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 3rem;
+    }
+
+    .footer-left {
+      font-size: 0.6rem;
+      color: rgba(240,237,230,0.2);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-right {
+      font-size: 0.6rem;
+      color: rgba(240,237,230,0.2);
+      letter-spacing: 0.1em;
+      text-align: right;
+    }
+
+    /* ── LIVE CLOCK ── */
+    #clock {
+      color: var(--accent);
+      font-size: 0.65rem;
+    }
+
+    /* ── CURSOR ── */
+    * { cursor: crosshair; }
+
+    /* ── ANIMATED STATUS DOT ── */
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.6rem;
+      color: rgba(240,237,230,0.3);
+      letter-spacing: 0.1em;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #44ff88;
+      box-shadow: 0 0 6px #44ff88;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">THE<br>VIBE</div>
+    <div class="tagline">
+      <span class="hot" style="font-size:1.1rem;letter-spacing:0.05em;">The internet is fun again.</span>
+      <span style="margin-top:0.8rem;display:block;">A NYBROS<sup style="font-size:0.45rem;vertical-align:super;color:rgba(240,237,230,0.35);letter-spacing:0;">™</sup> PRODUCTION</span>
+      <span style="color:rgba(240,237,230,0.2);font-size:0.55rem;">EST. 2025 ✦ NYC</span>
+    </div>
+  </header>
+
+  <div class="intro">
+    <strong>// what is this?</strong> a shared creative canvas. no product. no roadmap. no sprint.
+    just you, your friends, and <strong>claude code</strong> making weird stuff together.<br>
+    fork the repo. add your vibe. send a PR. that's it.
+  </div>
+
+  <!-- ── VIBES ── -->
+  <div class="vibes-header">
+    <h2>VIBES</h2>
+    <span class="vibe-count" id="vibe-count">// 0 contributors so far</span>
+    <div class="status"><div class="dot"></div> LIVE</div>
+  </div>
+
+  <div class="vibes-grid" id="vibes-grid">
+
+    <!-- ✦ BRETT'S VIBE — seed entry, replace with yours -->
+    <div class="vibe-card">
+      <div class="vibe-card-meta">
+        <span class="vibe-author">✦ BRETT</span>
+        <span class="vibe-title">the seed</span>
+      </div>
+      <div class="vibe-canvas" id="brett-canvas"></div>
+    </div>
+
+    <!-- ADD YOUR VIBE SLOT -->
+    <div class="vibe-card add-slot" onclick="document.getElementById('contribute').scrollIntoView({behavior:'smooth'})">
+      <div class="add-icon">+</div>
+      <div class="add-label">your vibe<br>goes here<br><br>submit a PR</div>
+    </div>
+
+  </div>
+
+  <!-- ── HOW TO CONTRIBUTE ── -->
+  <div class="contribute" id="contribute">
+    <h3>// add your vibe</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Clone</div>
+        <div class="step-desc">
+          <code>git clone</code> the repo.<br>
+          <code>cd the-vibe</code><br>
+          Open it up.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Fire up Claude Code</div>
+        <div class="step-desc">
+          <code>claude</code><br>
+          Tell it what kind of vibe you want. Go wild.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Drop your vibe</div>
+        <div class="step-desc">
+          Add a <code>.js</code> file to <code>/vibes/yourname.js</code><br>
+          Export a <code>render(el)</code> function.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-title">Register it</div>
+        <div class="step-desc">
+          Add your entry to <code>vibes/index.js</code><br>
+          Name, author, that's it.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">05</div>
+        <div class="step-title">Send the PR</div>
+        <div class="step-desc">
+          Push to a branch.<br>
+          Open a pull request.<br>
+          You're on the wall. 🎉
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-left">
+      THE VIBE — A NYBROS<sup style="font-size:0.5rem;vertical-align:super;opacity:0.5;">™</sup> PRODUCTION<br>
+      Built with Claude Code ✦ No rules ✦ No agenda
+    </div>
+    <div class="footer-right">
+      <span id="clock"></span><br>
+      VIBE RESPONSIBLY
+    </div>
+  </footer>
+
+</div>
+
+<!-- ── VIBES REGISTRY ── -->
+<script src="vibes/index.js"></script>
+
+<!-- ── BRETT'S SEED VIBE ── -->
+<script>
+  // Live clock
+  function tick() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toTimeString().split(' ')[0];
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // Brett's seed vibe — a gentle particle field
+  (function seedVibe() {
+    const el = document.getElementById('brett-canvas');
+    const canvas = document.createElement('canvas');
+    canvas.width = el.offsetWidth || 300;
+    canvas.height = 220;
+    el.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+
+    const W = canvas.width, H = canvas.height;
+    const particles = Array.from({ length: 60 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.3,
+      dx: (Math.random() - 0.5) * 0.4,
+      dy: (Math.random() - 0.5) * 0.4,
+      hue: Math.random() * 60 + 50 // yellow-green range
+    }));
+
+    function frame() {
+      ctx.fillStyle = 'rgba(10,10,15,0.25)';
+      ctx.fillRect(0, 0, W, H);
+
+      particles.forEach(p => {
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.x < 0) p.x = W;
+        if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H;
+        if (p.y > H) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${p.hue}, 100%, 70%, 0.8)`;
+        ctx.fill();
+      });
+
+      // draw connections
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 60) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(232,255,71,${0.12 * (1 - dist/60)})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+
+  // Update vibe count from registry
+  if (typeof VIBES !== 'undefined') {
+    const total = VIBES.length + 1;
+    document.getElementById('vibe-count').textContent =
+      `// ${total} contributor${total !== 1 ? 's' : ''} so far`;
+    const grid = document.getElementById('vibes-grid');
+    const addSlot = grid.querySelector('.add-slot');
+    VIBES.forEach(v => {
+      const card = document.createElement('div');
+      card.className = 'vibe-card';
+      card.innerHTML = `
+        <div class="vibe-card-meta">
+          <span class="vibe-author">✦ ${v.author.toUpperCase()}</span>
+          <span class="vibe-title">${v.title}</span>
+        </div>
+        <div class="vibe-canvas" id="vibe-${v.id}"></div>
+      `;
+      grid.insertBefore(card, addSlot);
+      try {
+        v.render(document.getElementById(`vibe-${v.id}`));
+      } catch(e) {
+        document.getElementById(`vibe-${v.id}`).innerHTML =
+          `<div style="padding:1rem;font-size:0.6rem;color:#ff4d8d">render error: ${e.message}</div>`;
+      }
+    });
+  }
+</script>
+</body>
+</html>
