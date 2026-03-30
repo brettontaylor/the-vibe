@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE VIBE — A NYBROS™ PRODUCTION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    /* ─────────────────────────────────────────────
+       CSS VARIABLES — ASCII (default) + COLOR modes
+    ───────────────────────────────────────────── */
+    :root {
+      --bg:          #050a05;
+      --fg:          #39ff14;
+      --fg-dim:      #1e8c0a;
+      --fg-faint:    #0d4a05;
+      --accent:      #39ff14;
+      --accent2:     #00ff99;
+      --border:      #1e8c0a;
+      --card-bg:     #050a05;
+      --glow:        0 0 8px #39ff1480, 0 0 20px #39ff1430;
+      --glow-text:   0 0 6px #39ff14cc;
+      --font-main:   'VT323', monospace;
+      --font-body:   'Share Tech Mono', monospace;
+      --spark-speed: 0.4s;
+    }
+
+    /* COLOR SPARK overrides */
+    body.sparking {
+      --bg:       #050008;
+      --fg:       #f0e6ff;
+      --fg-dim:   #c9b3ff;
+      --fg-faint: #7c5cbf;
+      --accent:   #bf5fff;
+      --accent2:  #ff3de8;
+      --border:   #7c3fbf;
+      --card-bg:  #0d0018;
+      --glow:     0 0 12px #bf5fff80, 0 0 35px #ff3de840;
+      --glow-text: 0 0 10px #bf5fffcc;
+    }
+
+    /* ─────────────────────────────────────────────
+       RESET + BASE
+    ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      transition:
+        background var(--spark-speed) ease,
+        color var(--spark-speed) ease;
+    }
+
+    /* CRT scanlines overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.18) 2px,
+        rgba(0,0,0,0.18) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity var(--spark-speed) ease;
+    }
+    body.sparking::before { opacity: 0.35; }
+
+    /* CRT screen vignette */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* ─────────────────────────────────────────────
+       TYPOGRAPHY
+    ───────────────────────────────────────────── */
+    h1, h2, h3, .mono-display {
+      font-family: var(--font-main);
+      letter-spacing: 0.05em;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+    a:hover { text-shadow: var(--glow-text); }
+
+    .glow { text-shadow: var(--glow-text); transition: text-shadow var(--spark-speed) ease; }
+    .dim  { color: var(--fg-dim); }
+    .faint { color: var(--fg-faint); }
+
+    /* ─────────────────────────────────────────────
+       LAYOUT
+    ───────────────────────────────────────────── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section { padding: 48px 0; }
+
+    /* ─────────────────────────────────────────────
+       SPARK INDICATOR
+    ───────────────────────────────────────────── */
+    #spark-indicator {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      font-family: var(--font-body);
+      font-size: 11px;
+      color: var(--fg-faint);
+      letter-spacing: 0.08em;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color var(--spark-speed) ease;
+    }
+    #spark-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--fg-faint);
+      transition: background var(--spark-speed) ease, box-shadow var(--spark-speed) ease;
+    }
+    body.sparking #spark-dot {
+      background: var(--accent2);
+      box-shadow: 0 0 8px var(--accent2);
+      animation: pulse 0.5s ease infinite alternate;
+    }
+    @keyframes pulse {
+      from { opacity: 1; }
+      to   { opacity: 0.5; }
+    }
+
+    /* ─────────────────────────────────────────────
+       ASCII BOX HELPERS
+    ───────────────────────────────────────────── */
+    .ascii-box {
+      border: 1px solid var(--border);
+      padding: 24px;
+      position: relative;
+      transition: border-color var(--spark-speed) ease, box-shadow var(--spark-speed) ease;
+    }
+    body.sparking .ascii-box {
+      box-shadow: var(--glow);
+    }
+    .ascii-box::before {
+      content: attr(data-label);
+      position: absolute;
+      top: -10px;
+      left: 16px;
+      background: var(--bg);
+      padding: 0 8px;
+      font-family: var(--font-body);
+      font-size: 11px;
+      color: var(--fg-dim);
+      letter-spacing: 0.1em;
+      transition: background var(--spark-speed) ease, color var(--spark-speed) ease;
+    }
+
+    /* ─────────────────────────────────────────────
+       HEADER / NAV
+    ───────────────────────────────────────────── */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      transition: border-color var(--spark-speed) ease;
+    }
+    .site-header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .site-header .logo {
+      font-family: var(--font-main);
+      font-size: 22px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-shadow: var(--glow-text);
+      transition: color var(--spark-speed), text-shadow var(--spark-speed);
+    }
+    .site-header nav {
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: var(--fg-dim);
+      letter-spacing: 0.12em;
+    }
+    .site-header nav span { margin-left: 20px; }
+
+    /* ─────────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────────── */
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-ascii-art {
+      font-family: var(--font-main);
+      font-size: clamp(80px, 16vw, 160px);
+      line-height: 0.85;
+      color: var(--accent);
+      text-shadow: var(--glow-text);
+      letter-spacing: -0.02em;
+      transition: color var(--spark-speed), text-shadow var(--spark-speed);
+      margin-bottom: 24px;
+      user-select: none;
+    }
+
+    /* Color spark: gradient text on hero */
+    body.sparking .hero-ascii-art {
+      background: linear-gradient(135deg, #ff3de8, #bf5fff, #5fc8ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      filter: drop-shadow(0 0 20px #bf5fff80);
+    }
+
+    .hero-star {
+      font-size: 20px;
+      color: var(--fg-dim);
+      display: block;
+      margin-bottom: 12px;
+      letter-spacing: 0.3em;
+      transition: color var(--spark-speed);
+    }
+
+    .hero-tagline {
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--fg-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      transition: color var(--spark-speed);
+    }
+
+    .hero-sub {
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--fg-faint);
+      letter-spacing: 0.1em;
+      transition: color var(--spark-speed);
+    }
+
+    body.sparking .hero-tagline { color: var(--fg-dim); }
+    body.sparking .hero-sub { color: var(--fg-faint); }
+
+    /* blinking cursor */
+    .cursor {
+      display: inline-block;
+      width: 12px;
+      height: 1.1em;
+      background: var(--accent);
+      vertical-align: text-bottom;
+      margin-left: 4px;
+      animation: blink 1.1s step-end infinite;
+      transition: background var(--spark-speed);
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* horizontal rule in ASCII style */
+    .ascii-hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0;
+      transition: border-color var(--spark-speed);
+    }
+
+    /* ─────────────────────────────────────────────
+       ABOUT BLURB
+    ───────────────────────────────────────────── */
+    .about-blurb {
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--fg-dim);
+      line-height: 1.8;
+      transition: color var(--spark-speed);
+    }
+    .about-blurb strong {
+      color: var(--accent);
+      font-weight: normal;
+      transition: color var(--spark-speed), text-shadow var(--spark-speed);
+    }
+    body.sparking .about-blurb strong {
+      text-shadow: var(--glow-text);
+    }
+    .about-blurb .comment {
+      color: var(--fg-faint);
+      font-style: normal;
+    }
+
+    /* ─────────────────────────────────────────────
+       SECTION HEADERS
+    ───────────────────────────────────────────── */
+    .section-header {
+      font-family: var(--font-main);
+      font-size: 32px;
+      color: var(--fg);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: color var(--spark-speed);
+    }
+    .section-header::before {
+      content: '//';
+      color: var(--fg-faint);
+      font-family: var(--font-body);
+      font-size: 14px;
+      transition: color var(--spark-speed);
+    }
+    .section-meta {
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: var(--fg-faint);
+      letter-spacing: 0.1em;
+      margin-bottom: 32px;
+      transition: color var(--spark-speed);
+    }
+
+    /* ─────────────────────────────────────────────
+       VIBE CARDS GRID
+    ───────────────────────────────────────────── */
+    .vibes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0;
+    }
+
+    .vibe-card {
+      border: 1px solid var(--border);
+      margin: -1px 0 0 -1px;
+      padding: 28px 24px;
+      position: relative;
+      transition: border-color var(--spark-speed), box-shadow var(--spark-speed), background var(--spark-speed);
+    }
+    body.sparking .vibe-card:hover {
+      box-shadow: var(--glow);
+      z-index: 2;
+    }
+    .vibe-card.live::before {
+      content: '[ LIVE ]';
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-family: var(--font-body);
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      animation: blink 2s step-end infinite;
+      transition: color var(--spark-speed);
+    }
+    .vibe-card.add-card {
+      border-style: dashed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      min-height: 140px;
+    }
+    .vibe-card.add-card:hover { background: var(--fg-faint); }
+    body.sparking .vibe-card.add-card:hover { background: transparent; box-shadow: var(--glow); }
+
+    .card-author {
+      font-family: var(--font-main);
+      font-size: 28px;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color var(--spark-speed), text-shadow var(--spark-speed);
+    }
+    body.sparking .card-author { text-shadow: var(--glow-text); }
+
+    .card-author .star { font-size: 14px; color: var(--fg-faint); }
+    .card-desc {
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: var(--fg-dim);
+      letter-spacing: 0.05em;
+      transition: color var(--spark-speed);
+    }
+    .card-plus {
+      font-family: var(--font-main);
+      font-size: 40px;
+      color: var(--fg-faint);
+      line-height: 1;
+      margin-bottom: 8px;
+      transition: color var(--spark-speed);
+    }
+    .card-add-label {
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: var(--fg-faint);
+      letter-spacing: 0.1em;
+      transition: color var(--spark-speed);
+    }
+
+    /* ─────────────────────────────────────────────
+       HOW TO — STEPS
+    ───────────────────────────────────────────── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      transition: background var(--spark-speed), border-color var(--spark-speed);
+    }
+
+    .step {
+      background: var(--bg);
+      padding: 28px 24px;
+      transition: background var(--spark-speed), box-shadow var(--spark-speed);
+    }
+    body.sparking .step:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+
+    .step-num {
+      font-family: var(--font-main);
+      font-size: 48px;
+      color: var(--fg-faint);
+      line-height: 1;
+      margin-bottom: 12px;
+      transition: color var(--spark-speed);
+    }
+    body.sparking .step:hover .step-num { color: var(--accent); }
+
+    .step-title {
+      font-family: var(--font-main);
+      font-size: 22px;
+      color: var(--fg);
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+      transition: color var(--spark-speed);
+    }
+    .step-body {
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--fg-dim);
+      line-height: 1.7;
+      transition: color var(--spark-speed);
+    }
+    .step-body code {
+      background: #0d200d;
+      color: var(--accent2);
+      padding: 1px 6px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      border: 1px solid var(--border);
+      transition: background var(--spark-speed), color var(--spark-speed), border-color var(--spark-speed);
+    }
+    body.sparking .step-body code { background: #1a0030; }
+
+    /* ─────────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────────── */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      transition: border-color var(--spark-speed);
+    }
+    .site-footer .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: var(--font-main);
+      font-size: 20px;
+      color: var(--fg-dim);
+      letter-spacing: 0.12em;
+      transition: color var(--spark-speed);
+    }
+    .footer-meta {
+      font-family: var(--font-body);
+      font-size: 11px;
+      color: var(--fg-faint);
+      letter-spacing: 0.15em;
+      line-height: 1.8;
+      transition: color var(--spark-speed);
+    }
+    .footer-tagline {
+      font-family: var(--font-main);
+      font-size: 18px;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-shadow: var(--glow-text);
+      transition: color var(--spark-speed), text-shadow var(--spark-speed);
+    }
+
+    /* ─────────────────────────────────────────────
+       SPARK FLASH OVERLAY
+    ───────────────────────────────────────────── */
+    #spark-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0;
+      background: linear-gradient(135deg, #ff3de820, #bf5fff18, #5fc8ff15);
+      transition: opacity 0.3s ease;
+    }
+    body.sparking #spark-flash { opacity: 1; }
+
+    /* glitch scan on spark entry */
+    @keyframes spark-enter {
+      0%   { clip-path: inset(0 0 100% 0); opacity: 0; }
+      20%  { clip-path: inset(0 0 80% 0); opacity: 1; }
+      60%  { clip-path: inset(0 0 0% 0); opacity: 1; }
+      100% { clip-path: inset(0 0 0% 0); opacity: 1; }
+    }
+
+    /* ─────────────────────────────────────────────
+       NOISE TEXTURE
+    ───────────────────────────────────────────── */
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9996;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    /* ─────────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .hero-ascii-art { font-size: 20vw; }
+      .vibes-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .site-header nav { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Overlays -->
+  <div class="noise"></div>
+  <div id="spark-flash"></div>
+
+  <!-- Spark indicator -->
+  <div id="spark-indicator">
+    <div id="spark-dot"></div>
+    <span id="spark-label">ASCII MODE</span>
+  </div>
+
+  <!-- ──────────────────────────────────
+       HEADER
+  ─────────────────────────────────── -->
+  <header class="site-header">
+    <div class="container">
+      <div class="logo">THE VIBE ✦</div>
+      <nav>
+        <span>NYBROS™</span>
+        <span class="dim">EST. 2025</span>
+        <span class="faint">NYC</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ──────────────────────────────────
+       HERO
+  ─────────────────────────────────── -->
+  <section class="hero">
+    <div class="container">
+      <span class="hero-star">✦ ─────────────────── ✦</span>
+      <div class="hero-ascii-art" aria-label="THE VIBE">
+        THE<br>VIBE
+      </div>
+      <p class="hero-tagline">The internet is fun again.<span class="cursor"></span></p>
+      <p class="hero-sub">A NYBROS™ PRODUCTION &nbsp;·&nbsp; EST. 2025 &nbsp;·&nbsp; NYC</p>
+    </div>
+  </section>
+
+  <hr class="ascii-hr">
+
+  <!-- ──────────────────────────────────
+       ABOUT
+  ─────────────────────────────────── -->
+  <section>
+    <div class="container">
+      <div class="ascii-box" data-label="// WHAT IS THIS?">
+        <p class="about-blurb">
+          <span class="comment">// </span>A shared creative canvas. No product. No roadmap. No sprint.<br>
+          Just you, your friends, and <strong>claude code</strong> making weird stuff together.<br>
+          Fork the repo. Add your vibe. Send a PR. That's it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="ascii-hr">
+
+  <!-- ──────────────────────────────────
+       VIBES
+  ─────────────────────────────────── -->
+  <section>
+    <div class="container">
+      <h2 class="section-header">VIBES</h2>
+      <p class="section-meta">// 1 contributor so far &nbsp;·&nbsp; LIVE</p>
+
+      <div class="vibes-grid">
+
+        <!-- Brett's card -->
+        <div class="vibe-card live">
+          <div class="card-author">
+            <span class="star">✦</span> BRETT
+          </div>
+          <div class="card-desc">the seed</div>
+        </div>
+
+        <!-- Add card -->
+        <div class="vibe-card add-card" onclick="window.open('https://github.com/brettontaylor/the-vibe','_blank')">
+          <div class="card-plus">+</div>
+          <div class="card-add-label">your vibe<br>goes here<br><br>submit a PR</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="ascii-hr">
+
+  <!-- ──────────────────────────────────
+       HOW TO
+  ─────────────────────────────────── -->
+  <section>
+    <div class="container">
+      <h2 class="section-header">ADD YOUR VIBE</h2>
+      <p class="section-meta">// five steps. no gatekeeping.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">01</div>
+          <div class="step-title">Clone</div>
+          <div class="step-body">
+            <code>git clone</code> the repo.<br>
+            <code>cd the-vibe</code><br>
+            Open it up.
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">02</div>
+          <div class="step-title">Fire Up Claude Code</div>
+          <div class="step-body">
+            Run <code>claude</code>.<br>
+            Tell it what kind of vibe you want.<br>
+            Go wild.
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">03</div>
+          <div class="step-title">Drop Your Vibe</div>
+          <div class="step-body">
+            Add a <code>.js</code> file to <code>/vibes/yourname.js</code><br>
+            Export a <code>render(el)</code> function.
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">04</div>
+          <div class="step-title">Register It</div>
+          <div class="step-body">
+            Add your entry to <code>vibes/index.js</code><br>
+            Name, author, that's it.
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">05</div>
+          <div class="step-title">Send the PR</div>
+          <div class="step-body">
+            Push to a branch.<br>
+            Open a pull request.<br>
+            You're on the wall. 🎉
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────────────────────────
+       FOOTER
+  ─────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-logo">THE VIBE — A NYBROS™ PRODUCTION</div>
+      <div class="footer-meta">
+        Built with Claude Code &nbsp;✦&nbsp; No rules &nbsp;✦&nbsp; No agenda
+      </div>
+      <div class="footer-tagline">VIBE RESPONSIBLY</div>
+    </div>
+  </footer>
+
+  <!-- ──────────────────────────────────
+       SPARK ENGINE
+  ─────────────────────────────────── -->
+  <script>
+    const INTERVAL   = 10000;  // ms between sparks
+    const SPARK_HOLD = 2800;   // ms the color version stays on
+
+    const body  = document.body;
+    const dot   = document.getElementById('spark-dot');
+    const label = document.getElementById('spark-label');
+
+    let sparkTimeout, nextTimeout;
+
+    function triggerSpark() {
+      // Enter color mode
+      body.classList.add('sparking');
+      label.textContent = 'COLOR SPARK';
+
+      // Hold, then revert
+      sparkTimeout = setTimeout(() => {
+        body.classList.remove('sparking');
+        label.textContent = 'ASCII MODE';
+
+        // Schedule next spark
+        nextTimeout = setTimeout(triggerSpark, INTERVAL);
+      }, SPARK_HOLD);
+    }
+
+    // Kick off after initial delay
+    nextTimeout = setTimeout(triggerSpark, INTERVAL);
+
+    // Allow clicking spark-indicator to manually trigger/dismiss
+    document.getElementById('spark-indicator').addEventListener('click', () => {
+      clearTimeout(sparkTimeout);
+      clearTimeout(nextTimeout);
+      if (body.classList.contains('sparking')) {
+        body.classList.remove('sparking');
+        label.textContent = 'ASCII MODE';
+        nextTimeout = setTimeout(triggerSpark, INTERVAL);
+      } else {
+        triggerSpark();
+      }
+    });
+  </script>
+
+</body>
+</html>
